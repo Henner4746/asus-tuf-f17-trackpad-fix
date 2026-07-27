@@ -37,9 +37,9 @@ The script applies the same repair steps that fixed the issue on an FX706HM syst
 | Step | Action |
 |---|---|
 | 1 | Re-enables the touchpad in ASUS registry keys used by Armoury Crate / ASUS hotkeys |
-| 2 | Disables problematic ELAN power-management flags that can keep the device stuck in D3Cold |
+| 2 | Dynamically finds `ACPI\ELAN1203` devices and disables problematic ELAN power-management flags that can keep the device stuck in D3Cold |
 | 3 | Installs the local ASUS Precision Touchpad driver using `pnputil` |
-| 4 | Restarts the Intel Serial IO I2C controller so Windows enumerates the touchpad again |
+| 4 | Restarts the parent Intel Serial IO I2C controller so Windows enumerates the touchpad again |
 
 After the fix, Device Manager should show `ASUS Precision Touchpad` and the internal pointer device should work again.
 
@@ -51,13 +51,14 @@ asus-tuf-f17-trackpad-fix/
 |   |-- AsusPTPFilter.cat
 |   |-- AsusPTPFilter.inf
 |   `-- AsusPTPFilter.sys
+|-- DRIVER-PROVENANCE.md
 |-- fix-trackpad.bat
 |-- fix-trackpad.ps1
 |-- LICENSE
 `-- README.md
 ```
 
-The `driver` folder contains the ASUS-signed Precision Touchpad driver package. The repair script installs it locally.
+The `driver` folder contains the ASUS-signed Precision Touchpad driver package. The repair script verifies the bundled file hashes and driver catalog signature before installing it locally. See `DRIVER-PROVENANCE.md` for hashes and source notes.
 
 ## Quick Start
 
@@ -120,6 +121,8 @@ Installing the ASUS Precision Touchpad driver restores the missing filter layer 
 | Problem | What to Try |
 |---|---|
 | Script says driver files are missing | Make sure the `driver` folder is still next to `fix-trackpad.ps1` |
+| Script says hash mismatch | Do not run the modified package. Re-download from a trusted source or use the ASUS/Microsoft driver manually |
+| Driver catalog signature is not valid | Do not install the bundled driver; use ASUS Support or Microsoft Update Catalog instead |
 | Access denied | Start `fix-trackpad.bat` again and accept the UAC prompt |
 | Touchpad still does not move | Press the ASUS touchpad hotkey, usually `Fn + F9` or `Fn + F6` depending on the keyboard layout |
 | Code 51 remains | Restart Windows, then run the script again |
@@ -164,7 +167,7 @@ Official ASUS reference image from the touchpad troubleshooting article:
 
 ## Notes
 
-The bundled driver files are ASUS-signed files taken from a working Windows installation after installing the ASUS Precision Touchpad package. They are included here so the repair can be done offline.
+The bundled driver files are ASUS-signed files taken from a working Windows installation after installing the ASUS Precision Touchpad package. They are included here so the repair can be done offline. If your environment does not allow redistributed driver files, use the official ASUS or Microsoft Update Catalog route described in `DRIVER-PROVENANCE.md`.
 
 This project is not affiliated with ASUS. ASUS, TUF Gaming, Windows, and ELAN are trademarks of their respective owners.
 

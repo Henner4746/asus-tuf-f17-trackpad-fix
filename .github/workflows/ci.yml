@@ -1,0 +1,15 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  powershell:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check PowerShell syntax
+        shell: powershell
+        run: |
+          [scriptblock]::Create((Get-Content .\fix-trackpad.ps1 -Raw)) | Out-Null
