@@ -1,0 +1,4 @@
+# Treiberdateien bytegenau ausliefern, auch im ZIP: fix-trackpad.ps1 prueft ihre Hashes.
+driver/** -text
+*.ps1 text eol=crlf
+*.bat text eol=crlf
